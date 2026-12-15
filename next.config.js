@@ -72,14 +72,40 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: "/agenda",
-        destination: "/",
-        permanent: true,
+        source: "/",
+        destination: "https://www.esdeveniments.cat/cardedeu",
+        statusCode: 301,
+      },
+      {
+        source: "/avui-a-cardedeu",
+        destination: "https://www.esdeveniments.cat/cardedeu/avui",
+        statusCode: 301,
+      },
+      {
+        source: "/cap-de-setmana-a-cardedeu",
+        destination: "https://www.esdeveniments.cat/cardedeu/cap-de-setmana",
+        statusCode: 301,
+      },
+      {
+        source: "/setmana-a-cardedeu",
+        destination: "https://www.esdeveniments.cat/cardedeu/setmana",
+        statusCode: 301,
+      },
+      {
+        source: "/publica",
+        destination: "https://www.esdeveniments.cat/publica",
+        statusCode: 301,
       },
       {
         source: "/publica-un-acte",
-        destination: "/publica",
-        permanent: true,
+        destination: "https://www.esdeveniments.cat/publica",
+        statusCode: 301,
+      },
+      {
+        source:
+          "/((?!rss\\.xml(?:/|$)|robots\\.txt$|sitemap.*\\.xml$|server-sitemap\\.xml$|api/|_next/).*)",
+        destination: "https://www.esdeveniments.cat/cardedeu",
+        statusCode: 301,
       },
     ];
   },

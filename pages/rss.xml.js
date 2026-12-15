@@ -1,82 +1,22 @@
-import { Feed } from "feed";
-
-const getAllArticles = async (days = 14) => {
-  const { getCalendarEvents } = require("@lib/helpers");
-
-  const now = new Date();
-  const from = new Date();
-  const until = new Date(now.setDate(now.getDate() + Number(days)));
-
-  const { events } = await getCalendarEvents({
-    from,
-    until,
-    normalizeRss: true,
-    filterByDate: false,
-    maxResults: 2500,
-  });
-  const normalizedEvents = JSON.parse(JSON.stringify(events));
-
-  return normalizedEvents;
-};
-
-const hostUrl = "https://www.culturacardedeu.com";
-
-const buildFeed = (items) => {
-  const feed = new Feed({
-    id: hostUrl,
-    link: hostUrl,
-    title: "Cultura Cardedeu",
-    description: "Calendari col·laboratiu dels actes culturals de Cardedeu",
-    copyright: "Cultura Cardedeu",
-    updated: new Date(items[0].startDate),
-    author: {
-      name: "Cultura Cardedeu",
-      link: hostUrl,
-    },
-  });
-
-  const removedDuplicatedItems = items
-    .filter((event) => !event.isAd)
-    .filter(
-      (v, i, a) =>
-        a.findIndex((v2) => v2.id.split("_")[0] === v.id.split("_")[0]) === i
-    );
-
-  removedDuplicatedItems.forEach((item) => {
-    const description = `${item.title}\n\n🗓️ ${item.nameDay} ${item.formattedStart}\n\n🏡 ${item.location} \n\nℹ️ No et perdis aquest i altres esdeveniments! Fes clic al nostre perfil per trobar l'enllaç a la nostra pàgina web i descobrir-los!`;
-    const regex = /(http(s?):)([\/|.|\w|\s|-])*\.(?:jpg|jpeg|gif|png)/g;
-    const hasEventImage = item.description.match(regex);
-    const eventImage = hasEventImage && hasEventImage[0];
-
-    feed.addItem({
-      id: item.id,
-      title: item.title,
-      link: `${hostUrl}/${item.slug}`,
-      description,
-      content: item.location,
-      date: new Date(item.startDate),
-      image: item.imageUploaded
-        ? item.imageUploaded
-        : eventImage
-        ? eventImage
-        : `${hostUrl}${item.images[0]}`,
-    });
-  });
-
-  return feed;
-};
+const EMPTY_RSS = `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Cultura Cardedeu</title>
+    <link>https://www.esdeveniments.cat/cardedeu</link>
+    <description>L'agenda cultural de Cardedeu s'ha mogut a esdeveniments.cat/cardedeu</description>
+  </channel>
+</rss>
+`;
 
 export const getServerSideProps = async (context) => {
   if (context && context.res) {
-    const { res, query } = context;
-    const days = query.until || 14;
-
-    const articles = await getAllArticles(days);
-
-    const feed = buildFeed(articles);
-    res.setHeader("content-type", "text/xml");
-    res.write(feed.rss2()); // NOTE: You can also use feed.atom1() or feed.json1() for other feed formats
-    res.end();
+    context.res.setHeader("content-type", "text/xml; charset=utf-8");
+    context.res.setHeader(
+      "cache-control",
+      "public, max-age=3600, s-maxage=3600"
+    );
+    context.res.write(EMPTY_RSS);
+    context.res.end();
   }
 
   return {
